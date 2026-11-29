@@ -3,16 +3,49 @@
 {{ $brand := site.Data.theme.brand }}
 {{ $kitsURL := partial "menu-url.html" (dict "name" "Survival Kits" "fallback" "products/") }}
 
-<section class="sk-hero sk-section">
+<style>
+  .sk-hero.sk-usp {
+    position: relative;
+    overflow: hidden;
+  }
+  .sk-hero .sk-usp-title {
+    font-size: clamp(3.25rem, 8vw, 6rem);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.025em;
+  }
+  .sk-hero.sk-usp .sk-usp-blob {
+    filter: blur(36px);
+  }
+  .sk-hero.sk-usp .sk-usp-blob--b {
+    bottom: 2%;
+    opacity: 0.75;
+  }
+  .sk-hero.sk-usp .sk-usp-dot--b {
+    display: none;
+  }
+  .sk-hero-fade {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 180px;
+    background: linear-gradient(180deg, transparent 0%, var(--color-body) 100%);
+    pointer-events: none;
+    z-index: 0;
+  }
+</style>
+
+<section class="sk-hero sk-section sk-usp">
+  {{ partial "usp-decor.html" . }}
+  <div class="sk-hero-fade" aria-hidden="true"></div>
   <div class="container">
     <div class="row align-items-center">
       <div class="col-lg-8">
-        {{ with $brand.name }}
-        <p class="sk-badge mb-3">{{ . }}</p>
-        {{ end }}
-        <h1 class="sk-display">{{ with $brand.slogan }}{{ . }}{{ else }}{{ or (i18n "sk_slogan") "Deadline is coming. We're coming too." }}{{ end }}</h1>
-        <p class="lead">{{ or (i18n "sk_hero_lede") "Deadline rescue station for students — kits, scheduled delivery, and a note for someone in the trenches." }}</p>
-        <a class="sk-btn sk-btn-primary sk-focusable" href="{{ $kitsURL }}">{{ or (i18n "sk_shop_kits") "Browse Survival Kits" }}</a>
+        <p class="sk-badge mb-3">⚡ Tiếp sức mùa deadline</p>
+        <h1 class="sk-usp-title"><span class="sk-usp-hl">SURVIVAL KIT</span></h1>
+        <p class="lead">Deadline dồn dập, mùa thi căng thẳng hay đồ án ngập đầu? Survival Kit gom những món đồ tiếp sức thiết thực vào một bộ kit gọn gàng, giúp bạn nạp lại năng lượng và tập trung hoàn thành mục tiêu. Chọn bộ kit phù hợp với thử thách của bạn, hoặc gửi tặng một người bạn đang cần được tiếp sức.</p>
+        <a class="sk-btn sk-btn-primary sk-focusable" href="{{ $kitsURL }}">Khám phá các bộ kit</a>
       </div>
     </div>
   </div>
