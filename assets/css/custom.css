@@ -1430,3 +1430,514 @@ select.form-control.sk-input {
   color: var(--color-text-light);
 }
 .sk-usp-form .sk-field-error:empty { min-height: 0; margin: 0; }
+
+/* ==========================================================================
+   A. "Bạn đang ở trang nào": menu đang chọn, giỏ hàng, footer, dải tiêu đề
+   (docs: ui-ux-story-plan — hạng mục A). Không dùng JS.
+   ========================================================================== */
+
+/* Mục menu của trang hiện tại (header.html gắn aria-current="page") */
+.navbar-light .navbar-nav .nav-link {
+  position: relative;
+}
+.navbar-light .navbar-nav .nav-link[aria-current="page"] {
+  color: var(--color-primary);
+}
+
+@media (min-width: 992px) {
+  /* Hover và active dùng chung một "ngôn ngữ": gạch chân 3px bo tròn dưới chữ. */
+  .navbar-light .navbar-nav .nav-link::after,
+  .sk-nav-indicator {
+    content: "";
+    position: absolute;
+    left: 20px;
+    right: 20px;
+    bottom: 10px;
+    height: 3px;
+    border-radius: var(--radius-pill);
+    background: var(--color-primary);
+  }
+  /* Mục khác: gạch chân mọc từ giữa ra khi hover / focus bàn phím. */
+  .navbar-light .navbar-nav .nav-link::after {
+    transform: scaleX(0);
+    transform-origin: center;
+    transition: transform 0.2s ease;
+  }
+  .navbar-light .navbar-nav .nav-link:hover::after,
+  .navbar-light .navbar-nav .nav-link:focus-visible::after {
+    transform: scaleX(1);
+  }
+  /* Mục đang chọn dùng phần tử thật (.sk-nav-indicator) để trượt được khi chuyển trang. */
+  .navbar-light .navbar-nav .nav-link[aria-current="page"]::after {
+    display: none;
+  }
+  .sk-nav-indicator {
+    view-transition-name: sk-nav-indicator;
+  }
+}
+
+@media (max-width: 991.98px) {
+  /* Menu xổ dọc: nền nhạt + thanh dọc bên trái thay cho gạch chân. */
+  .sk-nav-indicator { display: none; }
+  .navbar-light .navbar-nav .nav-link {
+    display: flex;
+    justify-content: center;
+    border-left: 4px solid transparent;
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  }
+  .navbar-light .navbar-nav .nav-link[aria-current="page"] {
+    background: var(--color-light);
+    border-left-color: var(--color-primary);
+  }
+}
+
+/* Nút giỏ hàng khi đang ở trang giỏ */
+a.cart.sk-btn[aria-current="page"] {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-text-inverted);
+}
+a.cart.sk-btn[aria-current="page"] .badge {
+  background: var(--color-secondary);
+}
+
+/* Footer: link của trang hiện tại */
+footer a[aria-current="page"] {
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+/* Dải tiêu đề trang con: nền nhạt + vạch màu nhấn riêng mỗi trang (body[data-page]). */
+.sk-page-band {
+  --page-accent: var(--color-primary);
+  position: relative;
+  margin-bottom: var(--space-6);
+  background: linear-gradient(180deg,
+    color-mix(in srgb, var(--page-accent) 10%, var(--color-body)) 0%,
+    color-mix(in srgb, var(--page-accent) 3%, var(--color-body)) 100%);
+  border-bottom: 1px solid color-mix(in srgb, var(--page-accent) 22%, var(--color-border));
+}
+.sk-page-band::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: var(--page-accent);
+}
+.sk-page-band h1 {
+  margin-bottom: var(--space-2);
+}
+.sk-page-band .breadcrumb {
+  margin-bottom: 0;
+}
+/* Màu nhấn khai trong front matter (story.accent) → data-accent. Mặc định: primary. */
+[data-accent="secondary"] { --page-accent: var(--color-secondary); }
+[data-accent="info"] { --page-accent: var(--color-info); }
+[data-accent="success"] { --page-accent: var(--color-success); }
+[data-accent="warning"] { --page-accent: var(--color-warning); }
+[data-accent="accent"] { --page-accent: var(--color-accent); }
+
+/* D. Câu dẫn đầu trang (story trong front matter): icon + nhãn nhỏ + 1–2 câu */
+.sk-page-head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-5);
+}
+.sk-page-head-text { min-width: 0; flex: 1; }
+.sk-page-icon {
+  flex: 0 0 auto;
+  width: 72px;
+  height: 72px;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow);
+}
+.sk-page-eyebrow {
+  margin: 0 0 var(--space-1);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  /* Trong dải tiêu đề: thừa hưởng màu nhấn của dải; đứng riêng (FAQ): data-accent trên chính nó. */
+  color: var(--page-accent, var(--color-primary));
+}
+.sk-page-lead {
+  max-width: 44rem;
+  margin: 0 0 var(--space-3);
+  font-size: clamp(1.0625rem, 1.5vw, 1.25rem);
+  line-height: 1.6;
+  color: var(--color-text-dark);
+}
+@media (max-width: 575.98px) {
+  .sk-page-head { gap: var(--space-4); }
+  .sk-page-icon { width: 52px; height: 52px; border-radius: 12px; }
+}
+
+/* Preloader của theme (z-index 99999) phủ cả header mỗi lần tải trang, làm header nháy và
+   che mất gạch chân đang trượt. Hạ xuống dưới header (z-index 9): nội dung vẫn được che,
+   header đứng yên giữa các trang. */
+.preloader {
+  z-index: 8;
+}
+
+/* Chuyển trang mượt (tăng cường dần): gạch chân trượt từ mục cũ sang mục mới.
+   Trình duyệt không hỗ trợ cross-document view transition thì bỏ qua, không lỗi. */
+@view-transition {
+  navigation: auto;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.18s;
+}
+::view-transition-group(sk-nav-indicator) {
+  animation-duration: 0.28s;
+  animation-timing-function: cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+  .navbar-light .navbar-nav .nav-link::after {
+    transition: none;
+  }
+}
+
+/* ==========================================================================
+   B. Câu chuyện trang chủ (layouts/_partials/home-story.html)
+   ========================================================================== */
+.sk-story {
+  padding-top: var(--space-6);
+}
+.sk-story-head {
+  max-width: 46rem;
+  margin: 0 auto var(--space-6);
+  text-align: center;
+}
+.sk-story-eyebrow {
+  margin: 0 0 var(--space-2);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+}
+.sk-story-title {
+  margin: 0;
+  font-size: clamp(1.75rem, 3.6vw, 2.75rem);
+  line-height: 1.2;
+}
+
+/* Ba nhịp kể chuyện: một dòng thời gian ngang trên desktop, dọc trên mobile */
+.sk-story-beats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-5);
+  margin: 0 0 var(--space-7);
+  padding: 0;
+  list-style: none;
+  counter-reset: none;
+}
+.sk-story-beat {
+  position: relative;
+  padding-top: var(--space-5);
+  border-top: 3px solid var(--color-border);
+}
+.sk-story-beat:last-child {
+  border-top-color: var(--color-primary);
+}
+.sk-story-num {
+  display: block;
+  margin-bottom: var(--space-2);
+  font-family: var(--font-display);
+  font-size: 2.25rem;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--color-primary);
+}
+.sk-story-beat-title {
+  margin: 0 0 var(--space-2);
+  font-size: 1.25rem;
+}
+.sk-story-beat-text {
+  margin: 0;
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  color: var(--color-text-light);
+}
+
+/* Ba thẻ "vấn đề → cách giải" */
+.sk-story-paths {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sk-story-path {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-5);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+}
+.sk-story-path-icon {
+  width: 48px;
+  height: 48px;
+  margin-bottom: var(--space-3);
+  border-radius: 12px;
+}
+.sk-story-problem {
+  margin: 0 0 var(--space-2);
+  font-size: 1.125rem;
+  font-weight: 700;
+  font-style: italic;
+  line-height: 1.4;
+  color: var(--color-text-dark);
+}
+.sk-story-solution {
+  margin: 0 0 var(--space-4);
+  line-height: 1.6;
+  color: var(--color-text-light);
+}
+.sk-story-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin-top: auto;
+}
+.sk-story-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch);
+  font-weight: 700;
+  color: var(--color-primary);
+}
+.sk-story-link span {
+  margin-left: 0.35em; /* minify bỏ khoảng trắng trước mũi tên */
+  transition: transform 0.2s ease;
+}
+.sk-story-link:hover span,
+.sk-story-link:focus-visible span {
+  transform: translateX(4px);
+}
+
+@media (max-width: 991.98px) {
+  .sk-story-beats,
+  .sk-story-paths {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sk-story-beats { gap: var(--space-4); }
+  .sk-story-beat {
+    padding: 0 0 0 var(--space-5);
+    border-top: 0;
+    border-left: 3px solid var(--color-border);
+  }
+  .sk-story-beat:last-child { border-left-color: var(--color-primary); }
+}
+
+/* Hiện dần khi cuộn tới. Trình duyệt không hỗ trợ animation-timeline thì hiện sẵn. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .sk-reveal {
+      animation: sk-reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 45%;
+    }
+  }
+}
+@keyframes sk-reveal {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sk-story-link span { transition: none; }
+}
+
+/* ==========================================================================
+   C. Phân biệt Build (cho mình) và Send (cho người khác)
+   ========================================================================== */
+
+/* Phụ đề "cho ai" dưới <h1> */
+.sk-page-subtitle {
+  margin: calc(var(--space-1) * -1) 0 var(--space-3);
+  font-size: clamp(1.125rem, 1.8vw, 1.375rem);
+  font-weight: 600;
+  color: var(--page-accent, var(--color-primary));
+}
+
+/* Tấm thiệp mẫu ở dải tiêu đề trang Send */
+.sk-page-card {
+  flex: 0 0 auto;
+  align-self: center;
+  width: 260px;
+  margin: 0 0 0 auto;
+  padding: var(--space-5) var(--space-5) var(--space-4);
+  background: #fffaf3;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  box-shadow: 0 18px 32px -18px rgba(28, 39, 64, 0.45);
+  transform: rotate(3deg);
+  background-image: repeating-linear-gradient(transparent 0 27px, rgba(194, 65, 43, 0.12) 27px 28px);
+}
+.sk-page-card blockquote {
+  margin: 0 0 var(--space-3);
+  font-size: 1.0625rem;
+  font-style: italic;
+  line-height: 28px;
+  color: var(--color-text-dark);
+}
+.sk-page-card figcaption {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--color-primary);
+  text-align: right;
+}
+@media (max-width: 991.98px) {
+  .sk-page-card { display: none; }
+}
+
+/* Thanh "chọn đúng lối" */
+.sk-paths {
+  margin-bottom: var(--space-6);
+}
+.sk-paths-q {
+  margin: 0 0 var(--space-3);
+  font-weight: 700;
+  color: var(--color-text-dark);
+}
+.sk-paths--home .sk-paths-q {
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  font-weight: 700;
+  text-align: center;
+  margin-bottom: var(--space-5);
+}
+.sk-paths-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sk-paths--home .sk-paths-list {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.sk-path {
+  position: relative;
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+.sk-path-link,
+.sk-path.is-here {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  height: 100%;
+  padding: var(--space-4) var(--space-5);
+  color: inherit;
+  text-decoration: none !important;
+}
+.sk-path:hover {
+  border-color: var(--color-primary);
+  box-shadow: var(--shadow);
+  transform: translateY(-2px);
+}
+.sk-path.is-here {
+  border-color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-primary) 6%, var(--color-surface));
+  transform: none;
+  box-shadow: none;
+}
+.sk-path[data-path="build"].is-here {
+  border-color: var(--color-secondary);
+  background: color-mix(in srgb, var(--color-secondary) 6%, var(--color-surface));
+}
+.sk-path-icon {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+}
+.sk-path-body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+.sk-path-who {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+}
+.sk-path[data-path="build"] .sk-path-who { color: var(--color-secondary); }
+.sk-path-title {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--color-text-dark);
+}
+.sk-path-desc {
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--color-text-light);
+}
+.sk-path-arrow {
+  flex: 0 0 auto;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--color-primary);
+  transition: transform 0.15s ease;
+}
+.sk-path:hover .sk-path-arrow { transform: translateX(4px); }
+.sk-path-here {
+  flex: 0 0 auto;
+  padding: 0.25rem 0.65rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  border-radius: var(--radius-pill);
+  background: var(--color-primary);
+  color: var(--color-text-inverted);
+}
+.sk-path[data-path="build"] .sk-path-here { background: var(--color-secondary); }
+@media (max-width: 767.98px) {
+  .sk-paths-list,
+  .sk-paths--home .sk-paths-list { grid-template-columns: minmax(0, 1fr); }
+  .sk-path-link, .sk-path.is-here { padding: var(--space-4); gap: var(--space-3); }
+}
+.sk-paths-section { padding-bottom: 0; }
+
+/* Gợi ý dẫn chéo Build ↔ Send */
+.sk-gift-hint {
+  margin: var(--space-2) 0 var(--space-4);
+  color: var(--color-text-light);
+  line-height: 1.5;
+}
+.sk-gift-hint .sk-icon-info { color: var(--color-primary); }
+
+/* Chú thích tiếng Việt dưới tên mục menu: chỉ ở menu mobile */
+.sk-nav-hint {
+  display: none;
+}
+@media (max-width: 991.98px) {
+  .navbar-nav .nav-item { text-align: center; }
+  .sk-nav-hint {
+    display: block;
+    /* Không dùng margin âm: link (position: relative) sẽ đè lên chú thích. */
+    margin: 0.15rem 0 0.5rem;
+    font-size: 0.8125rem;
+    color: var(--color-text-light);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sk-path, .sk-path-arrow { transition: none; }
+  .sk-path:hover { transform: none; }
+}

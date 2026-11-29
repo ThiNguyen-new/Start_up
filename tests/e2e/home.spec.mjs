@@ -9,6 +9,59 @@ test.describe('H — Trang chủ', () => {
     await expect(page).toHaveURL(/\/products\/$/);
   });
 
+  test('[B1] Câu chuyện "Vì sao có Survival Kit?" ngay dưới hero, trước Panic Level', async ({ page }) => {
+    const story = page.locator('#story');
+    await expect(story.locator('h2')).toContainText('2 giờ sáng');
+    await expect(story.locator('.sk-story-beat')).toHaveCount(3);
+    await expect(story.locator('.sk-story-num')).toHaveText(['01', '02', '03']);
+    const order = await page.evaluate(() => {
+      const pos = (sel) => document.querySelector(sel).getBoundingClientRect().top + scrollY;
+      return [pos('.sk-hero'), pos('#story'), pos('#panic')];
+    });
+    expect(order[0]).toBeLessThan(order[1]);
+    expect(order[1]).toBeLessThan(order[2]);
+    await expect(page.locator('h1')).toHaveCount(1); // story dùng h2/h3, không thêm h1
+  });
+
+  test('[B2] Ba thẻ "vấn đề → cách giải" dẫn đúng trang, hiện ra khi cuộn tới', async ({ page }) => {
+    const cards = page.locator('#story .sk-story-path');
+    await expect(cards).toHaveCount(3);
+    const expected = [['schedule-rescue/'], ['products/', 'build-your-own-kit/'], ['send-rescue/']];
+    for (let i = 0; i < 3; i++) {
+      const hrefs = await cards.nth(i).locator('a.sk-story-link').evaluateAll((as) => as.map((a) => new URL(a.href).pathname));
+      expect(hrefs.map((h) => h.replace(/^.*?\/(?=[^/]+\/$)/, ''))).toEqual(expected[i]);
+      await cards.nth(i).evaluate((e) => e.scrollIntoView({ block: 'center' }));
+      await expect.poll(() => cards.nth(i).evaluate((e) => Number(getComputedStyle(e).opacity))).toBeGreaterThan(0.95);
+    }
+    await cards.nth(2).locator('a.sk-story-link').click();
+    await expect(page).toHaveURL(/send-rescue\/$/);
+  });
+
+  test('[C3] Trang chủ: 3 lối "phối sẵn / cho mình / cho người khác", trước Featured', async ({ page }) => {
+    const paths = page.locator('.sk-paths--home .sk-path');
+    await expect(paths).toHaveCount(3);
+    await expect(paths.locator('.sk-path-who')).toHaveText(['Cần nhanh', 'Cho mình', 'Cho người khác']);
+    const hrefs = await paths.locator('a').evaluateAll((as) => as.map((a) => new URL(a.href).pathname.split('/').filter(Boolean).pop()));
+    expect(hrefs).toEqual(['products', 'build-your-own-kit', 'send-rescue']);
+    await expect(page.locator('.sk-path.is-here')).toHaveCount(0);
+    const [p, f] = await Promise.all(['.sk-paths-section', '#featured-kits'].map((s) => page.locator(s).evaluate((e) => e.getBoundingClientRect().top)));
+    expect(p).toBeLessThan(f);
+  });
+
+  test('[C4] Menu: chú thích tiếng Việt cho Build/Send (title + dòng nhỏ ở mobile), tên giữ nguyên', async ({ page }) => {
+    const build = page.locator('#navigation a.nav-link', { hasText: 'Build Your Own Kit' });
+    await expect(build).toHaveAttribute('title', 'Tự phối kit cho chính mình');
+    await expect(page.locator('#navigation a.nav-link', { hasText: 'Send a Rescue' })).toHaveAttribute('title', 'Gửi kit tiếp sức cho người khác');
+    const hints = page.locator('#navigation .sk-nav-hint');
+    await expect(hints).toHaveCount(2);
+    if ((page.viewportSize()?.width || 1440) < 992) {
+      await page.locator('.navbar-toggler').click();
+      await expect(hints.first()).toBeVisible();
+    } else {
+      await expect(hints.first()).toBeHidden();
+    }
+  });
+
   test('[H2] Slider Panic Level 1→7 cập nhật tiêu đề, badge, aria', async ({ page }) => {
     const slider = page.locator('#panic-meter-range');
     for (let n = 1; n <= 7; n++) {
