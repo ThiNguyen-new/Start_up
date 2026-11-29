@@ -13,20 +13,31 @@
         {{ end }}
       </div>
       <div class="col-lg-6">
-        <form class="sk-form sk-usp-form js-schedule-form" action="{{ "schedule-rescue/" | relLangURL }}" method="get">
+        {{/* data-rules: cùng luật với trang Schedule Rescue, assets/js/home-schedule.js kiểm tra trước khi gửi. */}}
+        {{ $rules := index hugo.Data.survival_kit "schedule-rules" }}
+        <form class="sk-form sk-usp-form js-schedule-form" action="{{ "schedule-rescue/" | relLangURL }}" method="get"
+              data-rules="{{ $rules | jsonify }}">
           <span class="sk-usp-sticker" aria-hidden="true">{{ or (i18n "sk_schedule_sticker") "Căn giờ chuẩn!" }} ⏰</span>
           <div class="sk-field">
             <label class="sk-label" for="deadline">{{ or (i18n "sk_deadline") "Ngày hạn chót (Deadline)" }}</label>
-            <input class="sk-input js-deadline" id="deadline" name="deadline" type="date" required>
+            {{/* data-no-date-limit: min/max riêng do home-schedule.js đặt (date-limits.js bỏ qua ô này). */}}
+            <input class="sk-input js-deadline" id="deadline" name="deadline" type="date" required data-no-date-limit
+                   aria-describedby="deadline-error">
+            <div class="sk-field-error js-home-error-deadline" id="deadline-error" role="alert"></div>
           </div>
           <div class="sk-field">
             <label class="sk-label" for="receive">{{ or (i18n "sk_receive") "Ngày bạn muốn nhận kit" }}</label>
-            <input class="sk-input js-receive" id="receive" name="receive" type="date" required>
+            <input class="sk-input js-receive" id="receive" name="receive" type="date" required data-no-date-limit
+                   aria-describedby="receive-hint receive-error">
+            <p class="sk-field-hint" id="receive-hint">Nhận trước deadline 1–2 ngày. Chọn deadline xong, ngày nhận sẽ tự gợi ý.</p>
+            <div class="sk-field-error js-home-error-receive" id="receive-error" role="alert"></div>
           </div>
           <button type="submit" class="sk-btn sk-btn-secondary sk-usp-submit sk-focusable">
             {{ or (i18n "sk_schedule_submit") "Tiếp tục đặt lịch" }} <i class="ti-arrow-right ml-2" aria-hidden="true"></i>
           </button>
         </form>
+        {{ with resources.Get "js/rescue-common.js" }}<script src="{{ (. | minify).RelPermalink }}" defer></script>{{ end }}
+        {{ with resources.Get "js/home-schedule.js" }}<script src="{{ (. | minify).RelPermalink }}" defer></script>{{ end }}
       </div>
     </div>
   </div>

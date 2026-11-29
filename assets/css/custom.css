@@ -1421,3 +1421,12 @@ select.form-control.sk-input {
 
 .sk-footer-note { color: var(--color-text-light); line-height: 1.5; }
 .sk-footer-note .sk-icon-info { color: var(--color-primary); }
+
+/* Form "Lên lịch" trang chủ: dòng gợi ý dưới ô ngày nhận (assets/js/home-schedule.js) */
+.sk-field-hint {
+  margin: 0.35rem 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--color-text-light);
+}
+.sk-usp-form .sk-field-error:empty { min-height: 0; margin: 0; }

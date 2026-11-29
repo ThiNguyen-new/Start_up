@@ -94,6 +94,45 @@ test.describe('H — Trang chủ', () => {
     await expect(page.locator('.js-input-receive-date')).toHaveValue(r);
   });
 
+  test('[H8c] Form "Lên lịch" kiểm tra ngày ngay ở trang chủ, cùng luật với trang đặt lịch', async ({ page }) => {
+    const form = page.locator('#schedule form');
+    const submit = form.locator('button[type="submit"]');
+    const dErr = form.locator('.js-home-error-deadline');
+    const rErr = form.locator('.js-home-error-receive');
+    let nativeBubble = false;
+    page.on('dialog', () => { nativeBubble = true; });
+
+    await expect(page.locator('#deadline')).toHaveAttribute('min', isoDate(2));
+    // Chọn deadline → ngày nhận tự gợi ý "trước 1 ngày", lịch chỉ cho trước 1–2 ngày.
+    await page.locator('#deadline').fill(isoDate(10));
+    await expect(page.locator('#receive')).toHaveValue(isoDate(9));
+    await expect(page.locator('#receive')).toHaveAttribute('min', isoDate(8));
+    await expect(page.locator('#receive')).toHaveAttribute('max', isoDate(9));
+
+    const bad = [
+      [isoDate(1), isoDate(1), dErr, 'ít nhất 2 ngày'],     // deadline quá gần
+      [isoDate(5), isoDate(7), rErr, '1 hoặc 2 ngày'],      // nhận sau deadline
+      [isoDate(5), isoDate(5), rErr, '1 hoặc 2 ngày'],      // nhận đúng ngày deadline
+      [isoDate(6), isoDate(3), rErr, '1 hoặc 2 ngày'],      // nhận sớm 3 ngày
+    ];
+    for (const [d, r, box, text] of bad) {
+      await page.locator('#deadline').fill(d);
+      await page.locator('#receive').fill(r);
+      await submit.click();
+      await expect(page, `${d}/${r} phải ở lại trang chủ`).not.toHaveURL(/schedule-rescue/);
+      await expect(box, `${d}/${r}`).toContainText(text);
+    }
+    expect(nativeBubble).toBe(false);
+
+    // Chỉ chọn deadline rồi gửi: ngày nhận tự điền, sang thẳng trang đặt lịch và qua được bước 2.
+    await page.locator('#receive').fill('');
+    await page.locator('#deadline').fill(isoDate(6));
+    await submit.click();
+    await expect(page).toHaveURL(new RegExp(`schedule-rescue/\\?deadline=${isoDate(6)}&receive=${isoDate(5)}`));
+    for (let i = 0; i < 2; i++) await page.locator('.js-btn-next-step:visible').first().click();
+    await expect(page.locator('.js-rescue-step[data-step="3"]')).toBeVisible();
+  });
+
   test('[H9] Form "Gửi tặng" chuyển sang Send Rescue kèm dữ liệu', async ({ page }) => {
     await page.locator('#recipient').fill('Minh Anh');
     await page.locator('#gift-type').selectOption('love');
