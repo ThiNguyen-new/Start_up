@@ -9,6 +9,59 @@ test.describe('H — Trang chủ', () => {
     await expect(page).toHaveURL(/\/products\/$/);
   });
 
+  test('[B1] Câu chuyện "Vì sao có Survival Kit?" ngay dưới hero, trước Panic Level', async ({ page }) => {
+    const story = page.locator('#story');
+    await expect(story.locator('h2')).toContainText('2 giờ sáng');
+    await expect(story.locator('.sk-story-beat')).toHaveCount(3);
+    await expect(story.locator('.sk-story-num')).toHaveText(['01', '02', '03']);
+    const order = await page.evaluate(() => {
+      const pos = (sel) => document.querySelector(sel).getBoundingClientRect().top + scrollY;
+      return [pos('.sk-hero'), pos('#story'), pos('#panic')];
+    });
+    expect(order[0]).toBeLessThan(order[1]);
+    expect(order[1]).toBeLessThan(order[2]);
+    await expect(page.locator('h1')).toHaveCount(1); // story dùng h2/h3, không thêm h1
+  });
+
+  test('[B2] Ba thẻ "vấn đề → cách giải" dẫn đúng trang, hiện ra khi cuộn tới', async ({ page }) => {
+    const cards = page.locator('#story .sk-story-path');
+    await expect(cards).toHaveCount(3);
+    const expected = [['schedule-rescue/'], ['products/', 'build-your-own-kit/'], ['send-rescue/']];
+    for (let i = 0; i < 3; i++) {
+      const hrefs = await cards.nth(i).locator('a.sk-story-link').evaluateAll((as) => as.map((a) => new URL(a.href).pathname));
+      expect(hrefs.map((h) => h.replace(/^.*?\/(?=[^/]+\/$)/, ''))).toEqual(expected[i]);
+      await cards.nth(i).evaluate((e) => e.scrollIntoView({ block: 'center' }));
+      await expect.poll(() => cards.nth(i).evaluate((e) => Number(getComputedStyle(e).opacity))).toBeGreaterThan(0.95);
+    }
+    await cards.nth(2).locator('a.sk-story-link').click();
+    await expect(page).toHaveURL(/send-rescue\/$/);
+  });
+
+  test('[C3] Trang chủ: 3 lối "phối sẵn / cho mình / cho người khác", trước Featured', async ({ page }) => {
+    const paths = page.locator('.sk-paths--home .sk-path');
+    await expect(paths).toHaveCount(3);
+    await expect(paths.locator('.sk-path-who')).toHaveText(['Cần nhanh', 'Cho mình', 'Cho người khác']);
+    const hrefs = await paths.locator('a').evaluateAll((as) => as.map((a) => new URL(a.href).pathname.split('/').filter(Boolean).pop()));
+    expect(hrefs).toEqual(['products', 'build-your-own-kit', 'send-rescue']);
+    await expect(page.locator('.sk-path.is-here')).toHaveCount(0);
+    const [p, f] = await Promise.all(['.sk-paths-section', '#featured-kits'].map((s) => page.locator(s).evaluate((e) => e.getBoundingClientRect().top)));
+    expect(p).toBeLessThan(f);
+  });
+
+  test('[C4] Menu: chú thích tiếng Việt cho Build/Send (title + dòng nhỏ ở mobile), tên giữ nguyên', async ({ page }) => {
+    const build = page.locator('#navigation a.nav-link', { hasText: 'Build Your Own Kit' });
+    await expect(build).toHaveAttribute('title', 'Tự phối kit cho chính mình');
+    await expect(page.locator('#navigation a.nav-link', { hasText: 'Send a Rescue' })).toHaveAttribute('title', 'Gửi kit tiếp sức cho người khác');
+    const hints = page.locator('#navigation .sk-nav-hint');
+    await expect(hints).toHaveCount(2);
+    if ((page.viewportSize()?.width || 1440) < 992) {
+      await page.locator('.navbar-toggler').click();
+      await expect(hints.first()).toBeVisible();
+    } else {
+      await expect(hints.first()).toBeHidden();
+    }
+  });
+
   test('[H2] Slider Panic Level 1→7 cập nhật tiêu đề, badge, aria', async ({ page }) => {
     const slider = page.locator('#panic-meter-range');
     for (let n = 1; n <= 7; n++) {
@@ -92,6 +145,45 @@ test.describe('H — Trang chủ', () => {
     await expect(page).toHaveURL(new RegExp(`schedule-rescue/\\?deadline=${d}&receive=${r}`));
     await expect(page.locator('.js-input-deadline-date')).toHaveValue(d);
     await expect(page.locator('.js-input-receive-date')).toHaveValue(r);
+  });
+
+  test('[H8c] Form "Lên lịch" kiểm tra ngày ngay ở trang chủ, cùng luật với trang đặt lịch', async ({ page }) => {
+    const form = page.locator('#schedule form');
+    const submit = form.locator('button[type="submit"]');
+    const dErr = form.locator('.js-home-error-deadline');
+    const rErr = form.locator('.js-home-error-receive');
+    let nativeBubble = false;
+    page.on('dialog', () => { nativeBubble = true; });
+
+    await expect(page.locator('#deadline')).toHaveAttribute('min', isoDate(2));
+    // Chọn deadline → ngày nhận tự gợi ý "trước 1 ngày", lịch chỉ cho trước 1–2 ngày.
+    await page.locator('#deadline').fill(isoDate(10));
+    await expect(page.locator('#receive')).toHaveValue(isoDate(9));
+    await expect(page.locator('#receive')).toHaveAttribute('min', isoDate(8));
+    await expect(page.locator('#receive')).toHaveAttribute('max', isoDate(9));
+
+    const bad = [
+      [isoDate(1), isoDate(1), dErr, 'ít nhất 2 ngày'],     // deadline quá gần
+      [isoDate(5), isoDate(7), rErr, '1 hoặc 2 ngày'],      // nhận sau deadline
+      [isoDate(5), isoDate(5), rErr, '1 hoặc 2 ngày'],      // nhận đúng ngày deadline
+      [isoDate(6), isoDate(3), rErr, '1 hoặc 2 ngày'],      // nhận sớm 3 ngày
+    ];
+    for (const [d, r, box, text] of bad) {
+      await page.locator('#deadline').fill(d);
+      await page.locator('#receive').fill(r);
+      await submit.click();
+      await expect(page, `${d}/${r} phải ở lại trang chủ`).not.toHaveURL(/schedule-rescue/);
+      await expect(box, `${d}/${r}`).toContainText(text);
+    }
+    expect(nativeBubble).toBe(false);
+
+    // Chỉ chọn deadline rồi gửi: ngày nhận tự điền, sang thẳng trang đặt lịch và qua được bước 2.
+    await page.locator('#receive').fill('');
+    await page.locator('#deadline').fill(isoDate(6));
+    await submit.click();
+    await expect(page).toHaveURL(new RegExp(`schedule-rescue/\\?deadline=${isoDate(6)}&receive=${isoDate(5)}`));
+    for (let i = 0; i < 2; i++) await page.locator('.js-btn-next-step:visible').first().click();
+    await expect(page.locator('.js-rescue-step[data-step="3"]')).toBeVisible();
   });
 
   test('[H9] Form "Gửi tặng" chuyển sang Send Rescue kèm dữ liệu', async ({ page }) => {
