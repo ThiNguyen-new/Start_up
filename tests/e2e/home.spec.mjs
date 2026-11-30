@@ -48,18 +48,12 @@ test.describe('H — Trang chủ', () => {
     expect(p).toBeLessThan(f);
   });
 
-  test('[C4] Menu: chú thích tiếng Việt cho Build/Send (title + dòng nhỏ ở mobile), tên giữ nguyên', async ({ page }) => {
+  test('[C4] Menu: chú thích tiếng Việt cho Build/Send (chỉ tooltip title, không có dòng chú thích), tên giữ nguyên', async ({ page }) => {
     const build = page.locator('#navigation a.nav-link', { hasText: 'Build Your Own Kit' });
     await expect(build).toHaveAttribute('title', 'Tự phối kit cho chính mình');
     await expect(page.locator('#navigation a.nav-link', { hasText: 'Send a Rescue' })).toHaveAttribute('title', 'Gửi kit tiếp sức cho người khác');
-    const hints = page.locator('#navigation .sk-nav-hint');
-    await expect(hints).toHaveCount(2);
-    if ((page.viewportSize()?.width || 1440) < 992) {
-      await page.locator('.navbar-toggler').click();
-      await expect(hints.first()).toBeVisible();
-    } else {
-      await expect(hints.first()).toBeHidden();
-    }
+    // Dòng chú thích nhỏ dưới tên mục ở menu mobile đã bỏ theo yêu cầu; chỉ giữ tooltip (title).
+    await expect(page.locator('#navigation .sk-nav-hint')).toHaveCount(0);
   });
 
   test('[H2] Slider Panic Level 1→7 cập nhật tiêu đề, badge, aria', async ({ page }) => {

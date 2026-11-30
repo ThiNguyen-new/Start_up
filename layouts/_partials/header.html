@@ -43,9 +43,6 @@
               {{/* Gạch chân của mục đang chọn là phần tử thật để view transition trượt được giữa các trang. */}}
               {{- if $isCurrent }}<span class="sk-nav-indicator" aria-hidden="true"></span>{{ end -}}
             </a>
-            {{- /* Chú thích tiếng Việt (menus.en.toml → params.hint), chỉ hiện ở menu mobile.
-                  Đặt ngoài <a> để tên mục giữ nguyên (header/footer/test bám theo tên). */}}
-            {{- with .Params.hint }}<span class="sk-nav-hint" aria-hidden="true">{{ . }}</span>{{ end }}
           </li>
           {{ end }}
           {{ end }}
