@@ -1,0 +1,72 @@
+{{ define "main" }}
+{{- /*
+  Trang chi tiết sản phẩm (ghi đè themes/hargo-hugo/layouts/products/single.html):
+  - 1 ảnh, không slider (slider cũ nhân đôi ảnh: ảnh chính + ảnh thu nhỏ phóng to)
+  - bỏ tab Description/Reviews (Reviews luôn trống vì open_remark tắt) → mục "Mô tả"
+  - giá dạng 99.000₫, nút "Thêm vào giỏ" dùng giỏ hàng demo (assets/js/demo-cart.js)
+*/ -}}
+
+{{ partial "page-title.html" . }}
+
+{{ $img := "" }}
+{{ $thumb := "" }}
+{{ with .Params.images }}{{ with index . 0 }}{{ with resources.Get .image }}
+  {{ $img = . }}
+  {{ $thumb = (.Fill "160x160 webp Center").RelPermalink }}
+{{ end }}{{ end }}{{ end }}
+
+<section class="sk-section pt-0 sk-product-detail">
+  <div class="container">
+    <div class="row align-items-center">
+      <div class="col-lg-6 mb-5 mb-lg-0">
+        {{ with $img }}
+        {{ $big := .Fit "960x960 webp" }}
+        <img class="sk-product-detail-img" src="{{ $big.RelPermalink }}" alt="{{ $.Title }}" width="{{ $big.Width }}" height="{{ $big.Height }}">
+        {{ end }}
+      </div>
+
+      <div class="col-lg-6">
+        <div class="sk-product-tags sk-product-detail-tags">
+          {{ with .Params.panic_level }}{{ if site.Params.features.enable_panic_level }}
+          <span class="sk-badge sk-panic" data-level="{{ . }}">{{ or (i18n "sk_panic_badge") "Panic" }} {{ . }}</span>
+          {{ end }}{{ end }}
+          {{ with .Params.kit_type }}<span class="sk-badge-accent">{{ . }}</span>{{ end }}
+        </div>
+
+        {{ with .Params.shortDescription }}<p class="sk-product-detail-lead">{{ . | markdownify }}</p>{{ end }}
+        {{ with .Description }}<p class="sk-product-detail-desc">{{ . }}</p>{{ end }}
+
+        <p class="sk-product-detail-price">
+          {{ with .Params.priceBefore }}<s>{{ replace (lang.FormatNumberCustom 0 (float .)) "," "." }}{{ site.Params.currencySymbol }}</s>{{ end }}
+          {{ with .Params.price }}<span>{{ replace (lang.FormatNumberCustom 0 (float .)) "," "." }}{{ site.Params.currencySymbol }}</span>{{ end }}
+        </p>
+
+        <div class="sk-product-detail-actions">
+          {{ with .Params.productID }}
+          <button type="button" class="js-add-to-cart sk-btn sk-btn-primary sk-focusable" data-item-id="{{ . }}"
+            data-item-name="{{ $.Title }}" data-item-image="{{ $thumb }}"
+            data-item-price="{{ $.Params.price }}" data-item-url="{{ $.RelPermalink }}" data-item-description="{{ $.Params.description }}">
+            {{ or (i18n "add_to_cart") "Thêm vào giỏ" }} <i class="ti-shopping-cart ml-2" aria-hidden="true"></i>
+          </button>
+          {{ end }}
+          <a class="sk-linkbtn sk-focusable" href="{{ "products/" | relLangURL }}">← Xem các Survival Kit khác</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{{ with .Content }}
+<section class="sk-section pt-0">
+  <div class="container">
+    <div class="sk-product-detail-body">
+      <h2 class="sk-product-detail-heading">Mô tả</h2>
+      <div class="content">{{ . }}</div>
+    </div>
+  </div>
+</section>
+{{ end }}
+
+{{ partial "cta.html" . }}
+
+{{ end }}

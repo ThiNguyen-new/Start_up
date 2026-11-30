@@ -532,7 +532,7 @@
     return true;
   }
 
-  function goToStep(targetStep) {
+  function goToStep(targetStep, opts) {
     if (targetStep < 1) targetStep = 1;
     if (targetStep > 5) targetStep = 5;
 
@@ -595,8 +595,26 @@
     renderReviewView();
     saveCurrentDraft();
 
+    // Cuộn tới thanh các bước (không phải đầu trang) để thấy ngay bước mới.
+    // Lần dựng đầu khi tải trang thì không cuộn.
+    if (!(opts && opts.noScroll)) scrollToStepArea(document.querySelector('.rescue-stepper') || form);
+  }
+
+  /*
+   * Cuộn sao cho phần tử nằm ngay dưới header dính trên cùng.
+   * (Trước đây dùng el.offsetTop — chỉ là khoảng cách tới khối cha, không phải tới đầu trang,
+   *  nên mỗi lần bấm "Tiếp tục" trang bị kéo về gần đầu.)
+   * Không cuộn nếu phần tử đã nằm gọn trong vùng nhìn thấy ở nửa trên màn hình.
+   */
+  function scrollToStepArea(el) {
+    if (!el) return;
     try {
-      window.scrollTo({ top: form.offsetTop - 80, behavior: 'smooth' });
+      var header = document.querySelector('header.sticky-top, .navigation');
+      var offset = (header ? header.getBoundingClientRect().height : 0) + 12;
+      var top = el.getBoundingClientRect().top;
+      if (top >= offset && top < window.innerHeight * 0.4) return;
+      var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: Math.max(0, top + window.pageYOffset - offset), behavior: reduce ? 'auto' : 'smooth' });
     } catch (e) {}
   }
 
@@ -868,9 +886,7 @@
     if (prevBtn) prevBtn.setAttribute('hidden', 'hidden');
     nextBtns.forEach(function (btn) { btn.setAttribute('hidden', 'hidden'); });
 
-    try {
-      window.scrollTo({ top: successView.offsetTop - 80, behavior: 'smooth' });
-    } catch (e) {}
+    scrollToStepArea(successView);
   }
 
   function copyMessageToClipboard() {
@@ -1140,7 +1156,7 @@
     handleQueryPrefill();
     updateSelectedKit();
     setupListeners();
-    goToStep(state.step || 1);
+    goToStep(state.step || 1, { noScroll: true });
   }
 
   if (document.readyState === 'loading') {

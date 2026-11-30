@@ -46,15 +46,22 @@ test.describe('P — Sản phẩm và giỏ hàng', () => {
     }
   });
 
-  test('[P2] Trang chi tiết: ảnh chính và ảnh nhỏ không vỡ, tab chuyển được', async ({ page }) => {
-    await page.goto('products/club-survival-kit/');
-    const imgs = page.locator('.product-slider img, .slick-dots img');
-    await expect(imgs.first()).toBeVisible();
-    const broken = await imgs.evaluateAll((list) => list.filter((i) => i.complete && i.naturalWidth === 0).map((i) => i.src));
-    expect(broken).toEqual([]);
-    await page.locator('#reviews-tab').click();
-    await expect(page.locator('#reviews-tab')).toHaveAttribute('aria-selected', 'true');
-    await expect(page.locator('#reviews')).toHaveClass(/active/);
+  test('[P2] Trang chi tiết (cả 7 kit): 1 ảnh, giá VND, mục "Mô tả", không còn tab Description/Reviews', async ({ page }) => {
+    await page.goto('products/');
+    const links = await page.locator('.sk-product-card h3 a').evaluateAll((as) => as.map((a) => a.href));
+    expect(links).toHaveLength(7);
+    for (const href of links) {
+      await page.goto(href);
+      const img = page.locator('.sk-product-detail-img');
+      await expect(img, href).toHaveCount(1);
+      await expect.poll(() => img.evaluate((i) => i.complete && i.naturalWidth > 0), { message: `ảnh ${href}` }).toBe(true);
+      await expect(page.locator('.product-slider, .slick-dots, #reviews-tab, #description-tab'), href).toHaveCount(0);
+      await expect(page.locator('.sk-product-detail-price span'), href).toHaveText(/^\d{1,3}(\.\d{3})+₫$/);
+      await expect(page.locator('.sk-product-detail-heading'), href).toHaveText('Mô tả');
+      await expect(page.locator('.sk-product-detail-body .content'), href).not.toBeEmpty();
+      await expect(page.locator('.sk-product-detail .js-add-to-cart'), href).toBeVisible();
+      await expect(page.locator('h1'), href).toHaveCount(1);
+    }
   });
 
   test('[P3] Add to cart ở danh sách, trang chi tiết và trang chủ; không tải Snipcart', async ({ page }) => {

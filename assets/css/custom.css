@@ -1922,21 +1922,6 @@ footer a[aria-current="page"] {
 }
 .sk-gift-hint .sk-icon-info { color: var(--color-primary); }
 
-/* Chú thích tiếng Việt dưới tên mục menu: chỉ ở menu mobile */
-.sk-nav-hint {
-  display: none;
-}
-@media (max-width: 991.98px) {
-  .navbar-nav .nav-item { text-align: center; }
-  .sk-nav-hint {
-    display: block;
-    /* Không dùng margin âm: link (position: relative) sẽ đè lên chú thích. */
-    margin: 0.15rem 0 0.5rem;
-    font-size: 0.8125rem;
-    color: var(--color-text-light);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .sk-path, .sk-path-arrow { transition: none; }
   .sk-path:hover { transform: none; }
@@ -2123,4 +2108,115 @@ body[data-page="schedule-rescue"] .sk-intro { --intro-accent: var(--color-info);
 }
 .testimonial-slider .client-img {
   flex-shrink: 0;
+}
+
+/* Chừa chỗ khi trình duyệt cuộn tới một phần tử (Tab bàn phím, scrollIntoView, link #anchor):
+   - phía trên: header dính trên cùng
+   - phía dưới: thanh "Tiếp tục / Vào giỏ" cố định ở đáy (Build, Schedule, Send) dưới 992px,
+     trước đây có thể che mất ô cam kết ở bước cuối của Send a Rescue. */
+html {
+  scroll-padding-top: 100px;
+}
+@media (max-width: 991.98px) {
+  html:has(.sk-mobile-sticky-bar) {
+    scroll-padding-bottom: 110px;
+  }
+}
+
+/* Menu desktop: mục 1 dòng (Blog, FAQ, Contact) căn giữa theo chiều dọc với các mục bị xuống
+   2 dòng (Survival Kits, Build Your Own Kit…) và với logo / nút giỏ hàng. */
+@media (min-width: 992px) {
+  .navigation .navbar-nav {
+    align-self: stretch;
+    align-items: stretch;
+  }
+  .navigation .navbar-nav .nav-item {
+    display: flex;
+  }
+  .navigation .navbar-nav .nav-link {
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    height: 100%;
+  }
+}
+
+/* ==========================================================================
+   Trang chi tiết sản phẩm (layouts/products/single.html)
+   ========================================================================== */
+.sk-product-detail-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+}
+.sk-product-detail-tags {
+  justify-content: flex-start;
+  margin-bottom: var(--space-4);
+}
+.sk-product-detail-tags .sk-badge-accent { text-transform: capitalize; }
+.sk-product-detail-lead {
+  margin: 0 0 var(--space-3);
+  font-size: clamp(1.25rem, 2vw, 1.5rem);
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--color-text-dark);
+}
+.sk-product-detail-desc {
+  margin: 0 0 var(--space-5);
+  font-size: 1.125rem;
+  line-height: 1.7;
+  color: var(--color-text-light);
+}
+.sk-product-detail-price {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-5);
+}
+.sk-product-detail-price span {
+  font-size: clamp(2rem, 3.5vw, 2.5rem);
+  font-weight: 700;
+  color: var(--color-primary);
+}
+.sk-product-detail-price s { font-size: 1.25rem; color: var(--color-text-light); }
+.sk-product-detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-5);
+}
+.sk-product-detail-actions .js-add-to-cart {
+  width: auto !important;
+  min-height: 3.25rem;
+  padding-left: 2rem;
+  padding-right: 2rem;
+  font-size: 1.125rem;
+}
+.sk-product-detail-body {
+  max-width: 52rem;
+  padding: var(--space-6);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+}
+.sk-product-detail-heading {
+  margin: 0 0 var(--space-4);
+  padding-bottom: var(--space-3);
+  font-size: 1.5rem;
+  border-bottom: 2px solid var(--color-border);
+}
+.sk-product-detail-body .content h2 { font-size: clamp(1.4rem, 2.4vw, 1.75rem); margin: 0 0 var(--space-3); }
+.sk-product-detail-body .content h3 { font-size: 1.3rem; margin: var(--space-5) 0 var(--space-3); }
+.sk-product-detail-body .content p,
+.sk-product-detail-body .content li {
+  font-size: 1.125rem;
+  line-height: 1.75;
+  color: var(--color-text-dark);
+}
+@media (max-width: 575.98px) {
+  .sk-product-detail-body { padding: var(--space-5) var(--space-4); }
+  .sk-product-detail-actions .js-add-to-cart { width: 100% !important; justify-content: center; }
 }
