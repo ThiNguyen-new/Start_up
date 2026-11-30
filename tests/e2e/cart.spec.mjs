@@ -24,6 +24,28 @@ test.describe('P — Sản phẩm và giỏ hàng', () => {
     for (const p of prices) expect(p.trim()).toMatch(/^\d{1,3}(\.\d{3})+₫$/);
   });
 
+  test('[P1b] Nút "Add to cart" và giá thẳng hàng trong mỗi hàng thẻ (dù mô tả dài ngắn khác nhau)', async ({ page }) => {
+    for (const path of ['products/', '']) {
+      await page.goto(path);
+      const rows = await page.locator('.sk-product-card').evaluateAll((cards) => {
+        const byRow = {};
+        for (const c of cards) {
+          const key = Math.round(c.getBoundingClientRect().top);
+          const btn = c.querySelector('.js-add-to-cart').getBoundingClientRect().top;
+          const price = c.querySelector('.sk-product-price').getBoundingClientRect().top;
+          (byRow[key] = byRow[key] || []).push([btn, price]);
+        }
+        return Object.values(byRow);
+      });
+      for (const row of rows) {
+        const btns = row.map((r) => r[0]);
+        const prices = row.map((r) => r[1]);
+        expect(Math.max(...btns) - Math.min(...btns), `nút lệch hàng ở /${path}`).toBeLessThan(2);
+        expect(Math.max(...prices) - Math.min(...prices), `giá lệch hàng ở /${path}`).toBeLessThan(2);
+      }
+    }
+  });
+
   test('[P2] Trang chi tiết: ảnh chính và ảnh nhỏ không vỡ, tab chuyển được', async ({ page }) => {
     await page.goto('products/club-survival-kit/');
     const imgs = page.locator('.product-slider img, .slick-dots img');

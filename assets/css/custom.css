@@ -1941,3 +1941,156 @@ footer a[aria-current="page"] {
   .sk-path, .sk-path-arrow { transition: none; }
   .sk-path:hover { transform: none; }
 }
+
+/* ==========================================================================
+   Giới thiệu Schedule (bạn là người nhận) vs Send (bạn gửi người khác)
+   layouts/_partials/page-intro.html + story.timeline trong page-title.html
+   ========================================================================== */
+.sk-intro {
+  --intro-accent: var(--color-primary);
+  margin-bottom: var(--space-6);
+  padding: var(--space-5) var(--space-5) var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-top: 4px solid var(--intro-accent);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+}
+body[data-page="schedule-rescue"] .sk-intro { --intro-accent: var(--color-info); }
+.sk-intro-who {
+  display: inline-block;
+  margin: 0 0 var(--space-2);
+  padding: 0.2rem 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--intro-accent) 12%, var(--color-surface));
+  color: var(--intro-accent);
+}
+.sk-intro-title {
+  margin: 0 0 var(--space-2);
+  font-size: clamp(1.35rem, 2.4vw, 1.75rem);
+  line-height: 1.3;
+}
+.sk-intro-when {
+  margin: 0 0 var(--space-5);
+  font-size: 1.0625rem;
+  color: var(--color-text-light);
+}
+.sk-intro-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin: 0 0 var(--space-4);
+  padding: 0;
+  list-style: none;
+  counter-reset: sk-intro;
+}
+.sk-intro-step {
+  position: relative;
+  padding: var(--space-4) var(--space-4) var(--space-4) 3.5rem;
+  background: color-mix(in srgb, var(--intro-accent) 5%, var(--color-body));
+  border-radius: var(--radius-md);
+  counter-increment: sk-intro;
+}
+.sk-intro-step::before {
+  content: counter(sk-intro);
+  position: absolute;
+  top: var(--space-4);
+  left: var(--space-4);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: var(--intro-accent);
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+.sk-intro-step-title {
+  margin: 0.15rem 0 0.35rem;
+  font-size: 1.0625rem;
+}
+.sk-intro-step-text {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: var(--color-text-light);
+}
+.sk-intro-alt {
+  margin: 0;
+  padding-top: var(--space-3);
+  border-top: 1px dashed var(--color-border);
+  color: var(--color-text-light);
+}
+.sk-intro-alt a { font-weight: 700; white-space: nowrap; }
+@media (max-width: 767.98px) {
+  .sk-intro { padding: var(--space-4); }
+  .sk-intro-steps { grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+}
+
+/* Dòng thời gian mẫu ở dải tiêu đề trang Schedule */
+.sk-page-timeline {
+  flex: 0 0 auto;
+  align-self: center;
+  width: 270px;
+  margin: 0 0 0 auto;
+  padding: var(--space-4) var(--space-5);
+  list-style: none;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: 0 18px 32px -18px rgba(28, 39, 64, 0.35);
+}
+.sk-page-timeline li {
+  position: relative;
+  padding: 0 0 var(--space-4) 1.75rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--color-text-dark);
+}
+.sk-page-timeline li:last-child { padding-bottom: 0; color: var(--color-primary); }
+.sk-page-timeline li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.3rem;
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 50%;
+  background: var(--color-info);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-info) 18%, transparent);
+}
+.sk-page-timeline li:last-child::before { background: var(--color-primary); box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-primary) 18%, transparent); }
+.sk-page-timeline li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: calc(0.4rem - 1px);
+  top: 1.2rem;
+  bottom: 0.1rem;
+  width: 2px;
+  background: color-mix(in srgb, var(--color-info) 40%, var(--color-border));
+}
+@media (max-width: 991.98px) {
+  .sk-page-timeline { display: none; }
+}
+
+/* Mọi thẻ sản phẩm (trang danh sách, trang chủ...): giá + nút "Add to cart" luôn nằm sát đáy thẻ,
+   nên các nút trong cùng một hàng thẳng hàng dù mô tả dài 3 hay 4 dòng. */
+.sk-product-card {
+  display: flex;
+  flex-direction: column;
+}
+.sk-product-card > .mt-3 {
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+}
+.sk-product-card .sk-product-price {
+  margin-top: auto;
+}
+.sk-product-card .js-add-to-cart {
+  align-self: center;
+}
