@@ -33,6 +33,37 @@ test.describe('D — Câu dẫn đầu mỗi trang (ui-ux-story-plan D)', () => 
   });
 });
 
+test.describe('I — Giới thiệu tách bạch Schedule vs Send', () => {
+  test('[I1] Mỗi trang nói rõ ai nhận, 3 bước riêng và dẫn sang trang còn lại', async ({ page }) => {
+    const pages = [
+      ['schedule-rescue/', 'Bạn là người nhận', 'Hẹn giờ giao kit cho chính bạn', 'send-rescue/'],
+      ['send-rescue/', 'Bạn gửi · Bạn bè nhận', 'Gửi kit tiếp sức cho người khác', 'schedule-rescue/'],
+    ];
+    const titles = [];
+    for (const [path, who, subtitle, other] of pages) {
+      await page.goto(path);
+      const intro = page.locator('.sk-intro');
+      await expect(intro.locator('.sk-intro-who')).toHaveText(who);
+      await expect(page.locator('.sk-page-subtitle')).toHaveText(subtitle);
+      await expect(intro.locator('.sk-intro-step')).toHaveCount(3);
+      titles.push(await intro.locator('h2').textContent());
+      const alt = intro.locator('.sk-intro-alt a');
+      expect(new URL(await alt.evaluate((a) => a.href)).pathname.endsWith(other)).toBe(true);
+      // Giới thiệu nằm trước khung "bản demo" và thanh các bước của wizard
+      const [i, s] = await Promise.all(['.sk-intro', '.rescue-stepper'].map((sel) => page.locator(sel).evaluate((e) => e.getBoundingClientRect().top)));
+      expect(i).toBeLessThan(s);
+      await expect(page.locator('h1')).toHaveCount(1);
+    }
+    expect(titles[0]).not.toBe(titles[1]);
+    // Hình minh họa ở dải tiêu đề khác nhau: Schedule = dòng thời gian, Send = thiệp (chỉ desktop)
+    const wide = (page.viewportSize()?.width || 1440) >= 992;
+    await page.goto('schedule-rescue/');
+    await expect(page.locator('.sk-page-timeline li')).toHaveCount(3);
+    if (wide) await expect(page.locator('.sk-page-timeline')).toBeVisible();
+    await expect(page.locator('.sk-page-card')).toHaveCount(0);
+  });
+});
+
 test.describe('C — Nội dung', () => {
   test('[C1] FAQ: 7 thẻ, 2 cột desktop / 1 cột mobile', async ({ page }) => {
     await page.goto('faq/');

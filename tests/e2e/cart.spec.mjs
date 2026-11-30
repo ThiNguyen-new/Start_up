@@ -24,6 +24,28 @@ test.describe('P — Sản phẩm và giỏ hàng', () => {
     for (const p of prices) expect(p.trim()).toMatch(/^\d{1,3}(\.\d{3})+₫$/);
   });
 
+  test('[P1b] Nút "Add to cart" và giá thẳng hàng trong mỗi hàng thẻ (dù mô tả dài ngắn khác nhau)', async ({ page }) => {
+    for (const path of ['products/', '']) {
+      await page.goto(path);
+      const rows = await page.locator('.sk-product-card').evaluateAll((cards) => {
+        const byRow = {};
+        for (const c of cards) {
+          const key = Math.round(c.getBoundingClientRect().top);
+          const btn = c.querySelector('.js-add-to-cart').getBoundingClientRect().top;
+          const price = c.querySelector('.sk-product-price').getBoundingClientRect().top;
+          (byRow[key] = byRow[key] || []).push([btn, price]);
+        }
+        return Object.values(byRow);
+      });
+      for (const row of rows) {
+        const btns = row.map((r) => r[0]);
+        const prices = row.map((r) => r[1]);
+        expect(Math.max(...btns) - Math.min(...btns), `nút lệch hàng ở /${path}`).toBeLessThan(2);
+        expect(Math.max(...prices) - Math.min(...prices), `giá lệch hàng ở /${path}`).toBeLessThan(2);
+      }
+    }
+  });
+
   test('[P2] Trang chi tiết: ảnh chính và ảnh nhỏ không vỡ, tab chuyển được', async ({ page }) => {
     await page.goto('products/club-survival-kit/');
     const imgs = page.locator('.product-slider img, .slick-dots img');
@@ -108,8 +130,9 @@ test.describe('P — Sản phẩm và giỏ hàng', () => {
     await page.goto('cart-demo/');
     const img = page.locator('.sk-cart-thumb img').first();
     await expect(img).toBeVisible();
-    const [w, h, nw] = await img.evaluate((i) => [i.clientWidth, i.clientHeight, i.naturalWidth]);
-    expect(nw).toBeGreaterThan(0);
+    // Ảnh giỏ hàng tải kiểu lazy: chờ tải xong rồi mới đo (trước đây đôi khi đọc naturalWidth = 0 quá sớm).
+    await expect.poll(() => img.evaluate((i) => i.complete && i.naturalWidth > 0), { message: 'ảnh trong giỏ phải tải được' }).toBe(true);
+    const [w, h] = await img.evaluate((i) => [i.clientWidth, i.clientHeight]);
     expect(Math.abs(w - h)).toBeLessThan(2);
   });
 

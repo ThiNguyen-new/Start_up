@@ -4,6 +4,7 @@
     story:
       subtitle: "Cho ai"             # phụ đề ngay dưới <h1> (Build / Send)
       card: { text, from }           # tấm thiệp mẫu bên phải (Send)
+      timeline: [a, b, c]            # dòng thời gian mẫu bên phải (Schedule)
       eyebrow: "Nhãn nhỏ"            # chỉ hiện ở chính trang khai báo
       lead:    "1–2 câu dẫn"          # chỉ hiện ở chính trang khai báo
       icon:    "images/icons/x.svg"   # trong assets/; trang con (bài blog, kit) thừa hưởng từ section
@@ -39,6 +40,12 @@
           </ol>
         </nav>
       </div>
+      {{- /* Dòng thời gian mẫu (story.timeline) — trang trí, dùng ở Schedule: hôm nay → ngày nhận → deadline. */}}
+      {{- with $own.timeline }}
+      <ol class="sk-page-timeline" aria-hidden="true">
+        {{- range . }}<li>{{ . }}</li>{{ end }}
+      </ol>
+      {{- end }}
       {{- /* Tấm thiệp mẫu (story.card) — trang trí, dùng ở Send để nhấn vào người nhận. */}}
       {{- with $own.card }}
       <figure class="sk-page-card" aria-hidden="true">

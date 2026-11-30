@@ -8,6 +8,9 @@
     {{/* Send = cho người khác; Build = cho mình (ui-ux-story-plan C) */}}
     {{ partial "path-chooser.html" (dict "current" "send") }}
 
+    {{/* Giới thiệu: bạn gửi cho người khác (khác Schedule a Rescue) — front matter `intro` */}}
+    {{ partial "page-intro.html" . }}
+
     {{/* Demo Disclaimer Notice */}}
     <div class="row mb-4">
       <div class="col-12">

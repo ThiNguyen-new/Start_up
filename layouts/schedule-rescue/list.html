@@ -5,6 +5,9 @@
 
 <section class="section pt-4" data-cart-url="{{ "cart-demo/" | relLangURL }}">
   <div class="container">
+    {{/* Giới thiệu: bạn là người nhận (khác Send a Rescue) — front matter `intro` */}}
+    {{ partial "page-intro.html" . }}
+
     {{/* Demo Disclaimer Notice */}}
     <div class="row mb-4">
       <div class="col-12">

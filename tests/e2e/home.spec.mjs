@@ -217,6 +217,19 @@ test.describe('H — Trang chủ', () => {
     await expect.poll(() => slider.locator('.slick-current').getAttribute('data-slick-index')).not.toBe(before);
   });
 
+  test('[H10b] Bình luận: ảnh đại diện tròn đều, các thẻ cao bằng nhau', async ({ page }) => {
+    const slider = page.locator('.testimonial-slider');
+    await slider.scrollIntoViewIfNeeded();
+    const items = await slider.locator('.slick-slide:not(.slick-cloned)').evaluateAll((els) => els.map((s) => {
+      const img = s.querySelector('.client-img');
+      return { w: img.clientWidth, h: img.clientHeight, card: Math.round(s.querySelector('.sk-card').getBoundingClientRect().height) };
+    }));
+    expect(items.length).toBeGreaterThanOrEqual(3);
+    for (const it of items) expect(Math.abs(it.w - it.h), 'ảnh đại diện phải vuông (hiện tròn)').toBeLessThan(2);
+    const cards = items.map((i) => i.card);
+    expect(Math.max(...cards) - Math.min(...cards), 'các thẻ cao bằng nhau').toBeLessThan(2);
+  });
+
   test('[H11] CTA "Get a Survival Kit" đọc được và dẫn tới sản phẩm', async ({ page }) => {
     const btn = page.locator('.sk-cta .sk-btn');
     const [fg, bg] = await btn.evaluate((el) => [getComputedStyle(el).color, getComputedStyle(el).backgroundColor]);

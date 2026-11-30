@@ -1,0 +1,31 @@
+{{- /*
+  Khối giới thiệu "trang này dành cho ai" — tách bạch Schedule a Rescue (bạn là người nhận)
+  và Send a Rescue (bạn gửi cho người khác). Nội dung: front matter `intro` của trang:
+    intro: { who, title, when, steps: [{title, text}], alt: {text, label, url} }
+  Không khai `intro` thì không hiện gì.
+*/ -}}
+{{- with .Params.intro }}
+<section class="sk-intro" aria-labelledby="sk-intro-title">
+  <div class="sk-intro-head">
+    {{ with .who }}<p class="sk-intro-who">{{ . }}</p>{{ end }}
+    <h2 class="sk-intro-title" id="sk-intro-title">{{ .title }}</h2>
+    {{ with .when }}<p class="sk-intro-when">{{ . }}</p>{{ end }}
+  </div>
+  {{- with .steps }}
+  <ol class="sk-intro-steps">
+    {{- range . }}
+    <li class="sk-intro-step">
+      <h3 class="sk-intro-step-title">{{ .title }}</h3>
+      <p class="sk-intro-step-text">{{ .text }}</p>
+    </li>
+    {{- end }}
+  </ol>
+  {{- end }}
+  {{- with .alt }}
+  <p class="sk-intro-alt">
+    {{ .text }}
+    <a class="sk-focusable" href="{{ .url | relLangURL }}">{{ .label }} <span aria-hidden="true">→</span></a>
+  </p>
+  {{- end }}
+</section>
+{{- end }}
