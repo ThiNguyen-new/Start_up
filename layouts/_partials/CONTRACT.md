@@ -14,7 +14,7 @@ Người 3 phụ trách front-end Hugo (template, partial, styling component và
 - **28 Kit gợi ý theo ma trận Category × Panic Level:**
   - `data/survival_kit/kits.json`: 4 category (`exam`, `project`, `club`, `care`) × 7 level = 28 kit gợi ý hoàn chỉnh với mô tả và số lượng món.
   - `data/survival_kit/products.json`: 15 sản phẩm mẫu (bổ sung 3 sản phẩm cho nhóm club: `snack-chia-se`, `tra-tui-loc-nhom`, `bo-but-nhom`).
-  - `static/images/survival-kit/*.svg`: 15 ảnh vector SVG đồng bộ phong cách.
+  - Ảnh sản phẩm: `assets/images/products/survival-kit-items/` (đường dẫn `image` trong `products.json`). Bộ SVG cũ `static/images/survival-kit/` đã xóa vì không còn nơi nào dùng.
 - **Partials dữ liệu & Bộ chọn:**
   - `layouts/_partials/kits-data.html`: nhúng dữ liệu vào `<script id="sk-kit-data">`, tự động kiểm tra tính hợp lệ của kit lúc build (báo lỗi nếu thiếu level hoặc có ID lạ).
   - `layouts/_partials/kit-category-picker.html`: 4 nút category dùng chung trang chủ và trang Build.

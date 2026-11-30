@@ -130,8 +130,9 @@ test.describe('P — Sản phẩm và giỏ hàng', () => {
     await page.goto('cart-demo/');
     const img = page.locator('.sk-cart-thumb img').first();
     await expect(img).toBeVisible();
-    const [w, h, nw] = await img.evaluate((i) => [i.clientWidth, i.clientHeight, i.naturalWidth]);
-    expect(nw).toBeGreaterThan(0);
+    // Ảnh giỏ hàng tải kiểu lazy: chờ tải xong rồi mới đo (trước đây đôi khi đọc naturalWidth = 0 quá sớm).
+    await expect.poll(() => img.evaluate((i) => i.complete && i.naturalWidth > 0), { message: 'ảnh trong giỏ phải tải được' }).toBe(true);
+    const [w, h] = await img.evaluate((i) => [i.clientWidth, i.clientHeight]);
     expect(Math.abs(w - h)).toBeLessThan(2);
   });
 
