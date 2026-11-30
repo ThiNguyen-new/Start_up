@@ -2094,3 +2094,33 @@ body[data-page="schedule-rescue"] .sk-intro { --intro-accent: var(--color-info);
 .sk-product-card .js-add-to-cart {
   align-self: center;
 }
+
+/* Bình luận trang chủ: ảnh đại diện luôn tròn 100x100 (ảnh gốc không vuông từng bị co thành
+   hình bầu dục) và các thẻ trong slider cao bằng nhau. Giữ nguyên kiểu dáng thẻ của theme. */
+.testimonial-slider .client-img {
+  width: 100px;
+  height: 100px !important;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  object-position: center;
+}
+.testimonial-slider .slick-track {
+  display: flex !important;
+}
+.testimonial-slider .slick-slide {
+  height: auto;
+  display: flex !important;
+  /* .col-4 của Bootstrap (flex 0 0 33%) tính theo cả dải slider: trả lại độ rộng slick tự đặt. */
+  flex: 0 0 auto;
+  max-width: none;
+}
+/* Slick đặt class slick-slide lên chính cột .col-4, thẻ .sk-card là con trực tiếp. */
+.testimonial-slider .slick-slide > .sk-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+.testimonial-slider .client-img {
+  flex-shrink: 0;
+}
